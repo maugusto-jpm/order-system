@@ -1,0 +1,10 @@
+bin/
+obj/
+.vscode/
+.env
+node_modules/
+dist/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
