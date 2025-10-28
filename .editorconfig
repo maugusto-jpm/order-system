@@ -1,7 +1,5 @@
-# Remove a linha abaixo se você quiser herdar configurações de diretórios superiores
 root = true
 
-# Configurações gerais para todos os arquivos
 [*]
 charset = utf-8
 indent_style = space
@@ -9,63 +7,50 @@ indent_size = 4
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-# Arquivos XML (csproj, config, etc)
 [*.{csproj,vbproj,vcxproj,vcxproj.filters,proj,projitems,shproj}]
 indent_size = 2
 
 [*.{props,targets,ruleset,config,nuspec,resx,vsixmanifest,vsct}]
 indent_size = 2
 
-# Arquivos JSON
 [*.json]
 indent_size = 2
 
-# Arquivos JavaScript/TypeScript
 [*.{js,ts,tsx}]
 indent_size = 2
 
-# Arquivos Razor
 [*.{razor,cshtml}]
 indent_size = 4
 
-# Arquivos YAML
 [*.{yml,yaml}]
 indent_size = 2
 
-# Arquivos Markdown
 [*.md]
 trim_trailing_whitespace = false
 
-# Arquivos de código C#
 [*.cs]
 indent_size = 4
 tab_width = 4
 
-# Organização de usings
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 
-# Preferências de 'this.'
 dotnet_style_qualification_for_field = false:warning
 dotnet_style_qualification_for_property = false:warning
 dotnet_style_qualification_for_method = false:warning
 dotnet_style_qualification_for_event = false:warning
 
-# Preferências de palavras-chave de linguagem vs tipos BCL
 dotnet_style_predefined_type_for_locals_parameters_members = true:warning
 dotnet_style_predefined_type_for_member_access = true:warning
 
-# Preferências de parênteses
 dotnet_style_parentheses_in_arithmetic_binary_operators = always_for_clarity:suggestion
 dotnet_style_parentheses_in_relational_binary_operators = always_for_clarity:suggestion
 dotnet_style_parentheses_in_other_binary_operators = always_for_clarity:suggestion
 dotnet_style_parentheses_in_other_operators = never_if_unnecessary:suggestion
 
-# Preferências de modificadores
 dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
 dotnet_style_readonly_field = true:warning
 
-# Preferências de nível de expressão
 dotnet_style_object_initializer = true:suggestion
 dotnet_style_collection_initializer = true:suggestion
 dotnet_style_explicit_tuple_names = true:warning
@@ -76,17 +61,14 @@ dotnet_style_prefer_conditional_expression_over_assignment = true:suggestion
 dotnet_style_prefer_conditional_expression_over_return = true:suggestion
 dotnet_style_prefer_compound_assignment = true:suggestion
 
-# Preferências de null-checking
 dotnet_style_coalesce_expression = true:warning
 dotnet_style_null_propagation = true:warning
 dotnet_style_prefer_is_null_check_over_reference_equality_method = true:warning
 
-# Preferências de var
 csharp_style_var_for_built_in_types = true:suggestion
 csharp_style_var_when_type_is_apparent = true:suggestion
 csharp_style_var_elsewhere = true:suggestion
 
-# Membros com corpo de expressão
 csharp_style_expression_bodied_methods = when_on_single_line:suggestion
 csharp_style_expression_bodied_constructors = false:suggestion
 csharp_style_expression_bodied_operators = when_on_single_line:suggestion
@@ -96,35 +78,28 @@ csharp_style_expression_bodied_accessors = true:suggestion
 csharp_style_expression_bodied_lambdas = true:suggestion
 csharp_style_expression_bodied_local_functions = when_on_single_line:suggestion
 
-# Pattern matching
 csharp_style_pattern_matching_over_is_with_cast_check = true:warning
 csharp_style_pattern_matching_over_as_with_null_check = true:warning
 csharp_style_prefer_switch_expression = true:suggestion
 csharp_style_prefer_pattern_matching = true:suggestion
 csharp_style_prefer_not_pattern = true:suggestion
 
-# Preferências de inicialização
 csharp_prefer_simple_default_expression = true:suggestion
 
-# Preferências de null-checking
 csharp_style_throw_expression = true:suggestion
 csharp_style_conditional_delegate_call = true:warning
 
-# Preferências de blocos de código
 csharp_prefer_braces = true:warning
 csharp_prefer_simple_using_statement = true:suggestion
 
-# Preferências de declaração
 csharp_style_deconstructed_variable_declaration = true:suggestion
 csharp_style_inlined_variable_declaration = true:warning
 csharp_style_prefer_index_operator = true:suggestion
 csharp_style_prefer_range_operator = true:suggestion
 csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
 
-# Preferências de namespace
 csharp_style_namespace_declarations = file_scoped:warning
 
-# Formatação - novas linhas
 csharp_new_line_before_open_brace = all
 csharp_new_line_before_else = true
 csharp_new_line_before_catch = true
@@ -133,7 +108,6 @@ csharp_new_line_before_members_in_object_initializers = true
 csharp_new_line_before_members_in_anonymous_types = true
 csharp_new_line_between_query_expression_clauses = true
 
-# Formatação - indentação
 csharp_indent_case_contents = true
 csharp_indent_switch_labels = true
 csharp_indent_labels = no_change
@@ -141,7 +115,6 @@ csharp_indent_block_contents = true
 csharp_indent_braces = false
 csharp_indent_case_contents_when_block = false
 
-# Formatação - espaçamento
 csharp_space_after_cast = false
 csharp_space_after_keywords_in_control_flow_statements = true
 csharp_space_between_parentheses = false
@@ -157,12 +130,9 @@ csharp_space_between_method_call_name_and_opening_parenthesis = false
 csharp_space_after_comma = true
 csharp_space_after_dot = false
 
-# Formatação - wrapping
 csharp_preserve_single_line_statements = false
 csharp_preserve_single_line_blocks = true
 
-# Convenções de nomenclatura
-# Estilos de nomenclatura
 dotnet_naming_style.pascal_case_style.capitalization = pascal_case
 
 dotnet_naming_style.camel_case_style.capitalization = camel_case
@@ -173,7 +143,6 @@ dotnet_naming_style.camel_case_underscore_style.required_prefix = _
 dotnet_naming_style.interface_style.capitalization = pascal_case
 dotnet_naming_style.interface_style.required_prefix = I
 
-# Símbolos
 dotnet_naming_symbols.interface.applicable_kinds = interface
 dotnet_naming_symbols.interface.applicable_accessibilities = *
 
@@ -189,7 +158,6 @@ dotnet_naming_symbols.private_field.applicable_accessibilities = private
 dotnet_naming_symbols.constant.applicable_kinds = field
 dotnet_naming_symbols.constant.required_modifiers = const
 
-# Regras de nomenclatura
 dotnet_naming_rule.interface_should_be_begins_with_i.severity = warning
 dotnet_naming_rule.interface_should_be_begins_with_i.symbols = interface
 dotnet_naming_rule.interface_should_be_begins_with_i.style = interface_style

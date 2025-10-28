@@ -1,41 +1,45 @@
+using Api.Data;
+using Microsoft.EntityFrameworkCore;
+using Shared.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
+                       builder.Configuration["API__DATABASE__CONNECTION"];
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+builder.Services.AddHealthChecks().AddNpgSql(connectionString, name: "postgres");
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+app.MapGet("/orders", async (AppDbContext db) =>
+    await db.Pedidos.ToListAsync());
 
-app.MapGet("/weatherforecast", () =>
+app.MapGet("/orders/{id:guid}", async (Guid id, AppDbContext db) =>
+    await db.Pedidos.FindAsync(id) is Pedido pedido
+        ? Results.Ok(pedido)
+        : Results.NotFound());
+
+app.MapPost("/orders", async (Pedido pedido, AppDbContext db) =>
 {
-    var forecast = Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    db.Pedidos.Add(pedido);
+    await db.SaveChangesAsync();
+    return Results.Created($"/orders/{pedido.Id}", pedido);
+});
+
+app.MapHealthChecks("/health");
 
 app.Run();
-
-internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}

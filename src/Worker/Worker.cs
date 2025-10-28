@@ -1,10 +1,10 @@
 namespace Worker;
 
-public class Worker : BackgroundService
+public class WorkerService : BackgroundService
 {
-    private readonly ILogger<Worker> _logger;
+    private readonly ILogger<WorkerService> _logger;
 
-    public Worker(ILogger<Worker> logger)
+    public WorkerService(ILogger<WorkerService> logger)
     {
         _logger = logger;
     }
@@ -15,7 +15,7 @@ public class Worker : BackgroundService
         {
             if (_logger.IsEnabled(LogLevel.Information))
             {
-                _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
+                _logger.LogInformation("WorkerService running at: {time}", DateTimeOffset.Now);
             }
             await Task.Delay(1000, stoppingToken);
         }
