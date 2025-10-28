@@ -11,3 +11,4 @@ dist/
 # Azurite data
 data/azurite/*
 !data/azurite/.keep
+.vscode/*debug*
