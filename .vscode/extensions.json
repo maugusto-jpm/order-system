@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csharp",
+    "ms-dotnettools.csdevkit",
+    "ms-vscode.vscode-json",
+    "ms-azuretools.vscode-azureservicebus",
+    "ms-azuretools.vscode-docker",
+    "ckolkman.vscode-postgres",
+    "humao.rest-client",
+    "formulahendry.dotnet-test-explorer",
+    "jchannon.csharpextensions"
+  ]
+}

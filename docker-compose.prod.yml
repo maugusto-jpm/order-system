@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./src/Api
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - API__DATABASE__CONNECTION=${API__DATABASE__CONNECTION}
+      - SERVICEBUS_CONNECTIONSTRING=${SERVICEBUS_CONNECTIONSTRING}
+      - API__SERVICEBUS_QUEUE=${API__SERVICEBUS_QUEUE}
+    ports:
+      - "80:8080"
+    depends_on:
+      - postgres
+
+  worker:
+    build:
+      context: ./src/Worker
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - API__DATABASE__CONNECTION=${API__DATABASE__CONNECTION}
+      - SERVICEBUS_CONNECTIONSTRING=${SERVICEBUS_CONNECTIONSTRING}
+      - API__SERVICEBUS_QUEUE=${API__SERVICEBUS_QUEUE}
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

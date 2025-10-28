@@ -1,6 +1,5 @@
 bin/
 obj/
-.vscode/
 .env
 node_modules/
 dist/
@@ -8,3 +7,7 @@ dist/
 *.suo
 *.userosscache
 *.sln.docstates
+
+# Azurite data
+data/azurite/*
+!data/azurite/.keep
