@@ -37,7 +37,9 @@ if (builder.Environment.IsDevelopment())
 }
 else
 {
-    var serviceBusConnectionString = builder.Configuration["SERVICEBUS_CONNECTIONSTRING"] ?? throw new InvalidOperationException("SERVICEBUS_CONNECTIONSTRING is required in production");
+    var serviceBusConnectionString = builder.Configuration["SERVICEBUS_CONNECTIONSTRING"] ??
+        throw new InvalidOperationException("SERVICEBUS_CONNECTIONSTRING is required in production");
+
     builder.Services.AddSingleton<IMessagePublisher>(sp => new AzureServiceBusProvider(serviceBusConnectionString));
 }
 

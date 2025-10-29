@@ -30,14 +30,27 @@ cd src/Api && dotnet ef database update && cd ../..
 
 ### Executar aplicação
 
+#### Opção 1: Tudo no Docker
+
 ```bash
+# Subir todos os containers
+docker-compose up
+```
+
+#### Opção 2: Híbrido (Recomendado para desenvolvimento)
+
+```bash
+# Subir apenas serviços básicos (PostgreSQL + Azurite)
+docker-compose up postgres azurite
+
 # Terminal 1 - API
-cd src/Api
-dotnet run
+(cd src/Api ; dotnet run)
 
 # Terminal 2 - Worker
-cd src/Worker
-dotnet run
+(cd src/Worker ; dotnet run)
+
+# Terminal 3 - Frontend
+(cd src/Frontend ; npm run dev)
 ```
 
 ### Testar

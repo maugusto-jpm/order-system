@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import type Pedido from "../types/pedido";
 import OrdersService from "../services/PedidoService";
 import OrderForm from "../components/OrderForm";
+import Layout from "../components/Layout";
 
 export default function OrdersPage() {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [showForm, setShowForm] = useState(false);
 
   const carregarPedidos = async () => {
     setCarregando(true);
@@ -25,38 +27,89 @@ export default function OrdersPage() {
 
   const handleCreated = (novo: Pedido) => {
     setPedidos((prev) => [novo, ...prev]);
-    console.log(pedidos);
+    setShowForm(false);
   };
 
+  const totalPedidos = pedidos.length;
+
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-4">Gestão de Pedidos</h1>
+    <Layout title="Gestão de Pedidos" onNewOrder={() => setShowForm(true)}>
 
-      <OrderForm onCreated={handleCreated} />
-
-      <h2 className="text-xl font-semibold mb-2">Lista de Pedidos</h2>
-
-      {carregando ? (
-        <p className="text-gray-500">Carregando...</p>
-      ) : pedidos.length === 0 ? (
-        <p className="text-gray-500">Nenhum pedido ainda.</p>
-      ) : (
-        <ul className="space-y-2">
-          {pedidos.map((pedido, index) => (
-            <li
-              key={index}
-              className="border rounded-lg p-3 shadow-sm bg-white flex justify-between"
-            >
-              <div>
-                <strong>{pedido.cliente}</strong> — {pedido.produto}
+      {showForm && (
+        <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+          <div className="modal-dialog">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Novo Pedido</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setShowForm(false)}
+                ></button>
               </div>
-              <div className="text-sm text-gray-600">
-                {pedido.status} • R$ {pedido.valor.toFixed(2)}
+              <div className="modal-body">
+                <OrderForm onCreated={handleCreated} />
               </div>
-            </li>
-          ))}
-        </ul>
+            </div>
+          </div>
+        </div>
       )}
-    </div>
+
+      <div className="card">
+        <div className="card-header d-flex justify-content-between align-items-center">
+          <h5 className="mb-0">Lista de Pedidos</h5>
+          <span className="badge bg-primary">{totalPedidos} pedidos</span>
+        </div>
+        <div className="card-body">
+          {carregando ? (
+            <div className="text-center py-4">
+              <div className="spinner-border text-primary" role="status">
+                <span className="visually-hidden">Carregando...</span>
+              </div>
+            </div>
+          ) : pedidos.length === 0 ? (
+            <div className="text-center py-4 text-muted">
+              <i className="bi bi-inbox fs-1 d-block mb-2"></i>
+              <p>Nenhum pedido ainda.</p>
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Produto</th>
+                    <th>Valor</th>
+                    <th>Status</th>
+                    <th>Data</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pedidos.map((pedido, index) => (
+                    <tr key={index}>
+                      <td>
+                        <div className="d-flex align-items-center">
+                          <strong>{pedido.cliente}</strong>
+                        </div>
+                      </td>
+                      <td>{pedido.produto}</td>
+                      <td className="text-success fw-bold">R$ {pedido.valor.toFixed(2)}</td>
+                      <td>
+                        <span className={`badge bg-${pedido.status === 'Pendente' ? 'warning' : 'success'}`}>
+                          {pedido.status}
+                        </span>
+                      </td>
+                      <td className="text-muted">
+                        {new Date(String(pedido.dataCriacao)).toLocaleString('pt-BR')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </Layout>
   );
 }

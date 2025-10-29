@@ -19,6 +19,5 @@ public class Pedido
     public decimal Valor { get; set; }
     public StatusPedido Status { get; set; } = StatusPedido.Pendente;
 
-    [JsonIgnore]
     public DateTime DataCriacao { get; set; } = DateTime.UtcNow;
 }
