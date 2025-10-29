@@ -5,8 +5,6 @@ const OrderService = {
   async listar(): Promise<Pedido[]> {
     const axiosResponse = await ApiService.get<Pedido[]>("/orders");
 
-    console.log(axiosResponse);
-
     return axiosResponse.data;
   },
 

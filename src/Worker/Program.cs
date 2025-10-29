@@ -10,7 +10,6 @@ var dbConnection = builder.Configuration["API__DATABASE__CONNECTION"];
 builder.Services.AddDbContext<WorkerDbContext>(opt =>
     opt.UseNpgsql(dbConnection));
 
-// Configurar mensageria baseado no ambiente
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddSingleton<IMessageProcessor, AzuriteServiceBusProvider>();

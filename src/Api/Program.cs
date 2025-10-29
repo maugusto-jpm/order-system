@@ -4,8 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using Shared.Models;
 using Shared.Messages;
 using Shared.Messaging;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
                        builder.Configuration["API__DATABASE__CONNECTION"];
@@ -28,6 +34,28 @@ else
 
 builder.Services.AddSingleton<PedidoServiceBusPublisher>();
 
+builder.Services.AddCors(options =>
+{
+    if (builder.Environment.IsDevelopment())
+    {
+        options.AddPolicy("AllowFrontend", policy =>
+        {
+            policy.WithOrigins("http://localhost:5000")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        });
+    }
+    else
+    {
+        options.AddPolicy("AllowFrontend", policy =>
+        {
+            policy.WithOrigins(builder.Configuration["CORS:AllowedOrigins"]?.Split(',') ?? Array.Empty<string>())
+                  .WithHeaders("Content-Type", "Authorization")
+                  .WithMethods("GET", "POST", "PATCH", "PUT", "DELETE");
+        });
+    }
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -38,18 +66,24 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+else
+{
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
+app.UseCors("AllowFrontend");
 
-app.MapGet("/orders", async (AppDbContext db) =>
+var apiGroup = app.MapGroup("/api");
+
+apiGroup.MapGet("/orders", async (AppDbContext db) =>
     await db.Pedidos.ToListAsync());
 
-app.MapGet("/orders/{id:guid}", async (Guid id, AppDbContext db) =>
+apiGroup.MapGet("/orders/{id:guid}", async (Guid id, AppDbContext db) =>
     await db.Pedidos.FindAsync(id) is Pedido pedido
         ? Results.Ok(pedido)
         : Results.NotFound());
 
-app.MapPost("/orders", async (Pedido pedido, AppDbContext db, PedidoServiceBusPublisher publisher) =>
+apiGroup.MapPost("/orders", async (Pedido pedido, AppDbContext db, PedidoServiceBusPublisher publisher) =>
 {
     db.Pedidos.Add(pedido);
     await db.SaveChangesAsync();
@@ -65,7 +99,7 @@ app.MapPost("/orders", async (Pedido pedido, AppDbContext db, PedidoServiceBusPu
 
     await publisher.PublishPedidoCreatedAsync(message);
 
-    return Results.Created($"/pedidos/{pedido.Id}", pedido);
+    return Results.Created($"/api/orders/{pedido.Id}", pedido);
 });
 
 app.MapHealthChecks("/health");

@@ -11,7 +11,7 @@ public class PedidoServiceBusPublisher
     public PedidoServiceBusPublisher(IMessagePublisher publisher, IConfiguration configuration)
     {
         _publisher = publisher;
-        _queueName = configuration["API__SERVICEBUS_QUEUE"] ?? "pedidos-queue";
+        _queueName = configuration["API__SERVICEBUS_QUEUE"] ?? "orders-queue";
     }
 
     public async Task PublishPedidoCreatedAsync(PedidoCreatedMessage message)

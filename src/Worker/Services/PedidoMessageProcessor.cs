@@ -8,30 +8,35 @@ using Worker.Data;
 
 public class PedidoMessageProcessor
 {
-    private readonly IServiceProvider _serviceProvider;
+    private readonly WorkerDbContext _db;
 
-    public PedidoMessageProcessor(IServiceProvider serviceProvider)
+    public PedidoMessageProcessor(WorkerDbContext db)
     {
-        _serviceProvider = serviceProvider;
+        _db = db;
     }
 
     public async Task ProcessMessageAsync(string messageBody)
     {
         var msg = JsonSerializer.Deserialize<PedidoCreatedMessage>(messageBody);
-        if (msg == null) return;
+        if (msg == null)
+        {
+            Console.WriteLine("Mensagem inválida");
+            return;
+        }
 
-        using var scope = _serviceProvider.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<WorkerDbContext>();
-
-        var pedido = await db.Pedidos.FirstOrDefaultAsync(p => p.Id == msg.PedidoId);
-        if (pedido == null) return;
+        var pedido = await _db.Pedidos.FirstOrDefaultAsync(p => p.Id == msg.PedidoId);
+        if (pedido == null)
+        {
+            Console.WriteLine($"Pedido {msg.PedidoId} não encontrado");
+            return;
+        }
 
         pedido.Status = StatusPedido.Processando;
-        await db.SaveChangesAsync();
+        await _db.SaveChangesAsync();
 
         await Task.Delay(5000);
 
         pedido.Status = StatusPedido.Finalizado;
-        await db.SaveChangesAsync();
+        await _db.SaveChangesAsync();
     }
 }

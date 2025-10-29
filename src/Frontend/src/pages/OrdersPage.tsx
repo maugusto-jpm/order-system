@@ -12,7 +12,6 @@ export default function OrdersPage() {
     try {
       const data = await OrdersService.listar();
       setPedidos(data);
-      console.log(data);
     } catch (err) {
       console.error(err);
     } finally {
@@ -22,7 +21,6 @@ export default function OrdersPage() {
 
   useEffect(() => {
     carregarPedidos();
-    console.log(pedidos);
   }, []);
 
   const handleCreated = (novo: Pedido) => {

@@ -24,7 +24,7 @@ public class AzureServiceBusProvider : IMessagePublisher, IMessageProcessor
     public async Task StartProcessingAsync(string queueName, Func<string, Task> messageHandler, CancellationToken cancellationToken = default)
     {
         _processor = _client.CreateProcessor(queueName);
-        
+
         _processor.ProcessMessageAsync += async args =>
         {
             var body = args.Message.Body.ToString();
@@ -34,7 +34,6 @@ public class AzureServiceBusProvider : IMessagePublisher, IMessageProcessor
 
         _processor.ProcessErrorAsync += args =>
         {
-            Console.WriteLine($"Erro no processamento: {args.Exception.Message}");
             return Task.CompletedTask;
         };
 
