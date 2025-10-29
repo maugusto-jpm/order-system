@@ -1,10 +1,9 @@
 version: '3.8'
 
 services:
-
   postgres:
     image: postgres:15
-    container_name: postgres_db
+    container_name: postgres
     environment:
       POSTGRES_DB: orders_db
       POSTGRES_USER: postgres
@@ -13,8 +12,9 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - order-network
 
-  # Azurite para desenvolvimento - simula Azure Storage
   azurite:
     image: mcr.microsoft.com/azure-storage/azurite
     container_name: azurite
@@ -24,13 +24,74 @@ services:
       - "10002:10002"
     volumes:
       - ./data/azurite:/data
-    command: "azurite --loose --location /data --debug /data/debug.log"
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:10000/devstoreaccount1?comp=list"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
+    command: "azurite --loose --location /data --debug /data/debug.log --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --silent"
+    networks:
+      - order-network
+
+  api:
+    build:
+      context: .
+      dockerfile: ./src/Api/Dockerfile.hml
+    container_name: api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Database=orders_db;Username=postgres;Password=secrect
+      - FRONTEND_URL=http://localhost:5000
+      - AZURITE_URL=http://azurite:10001
+    volumes:
+      - ./:/app:ro
+      - /app/src/Api/bin
+      - /app/src/Api/obj
+      - /app/src/Shared/bin
+      - /app/src/Shared/obj
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - azurite
+    networks:
+      - order-network
+
+  worker:
+    build:
+      context: .
+      dockerfile: ./src/Worker/Dockerfile.hml
+    container_name: worker
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Database=orders_db;Username=postgres;Password=secrect
+      - FRONTEND_URL=http://localhost:5000
+      - AZURITE_URL=http://azurite:10001
+    volumes:
+      - ./:/app:ro
+      - /app/src/Worker/bin
+      - /app/src/Worker/obj
+      - /app/src/Shared/bin
+      - /app/src/Shared/obj
+    depends_on:
+      - postgres
+      - azurite
+    networks:
+      - order-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ./src/Frontend/Dockerfile.hml
+    container_name: frontend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - api
+    volumes:
+      - ./src/Frontend:/app:ro
+      - /app/node_modules
+    networks:
+      - order-network
 
 volumes:
   postgres_data:
+
+networks:
+  order-network:
+    driver: bridge

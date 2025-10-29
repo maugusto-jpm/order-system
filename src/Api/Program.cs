@@ -5,6 +5,14 @@ using Shared.Models;
 using Shared.Messages;
 using Shared.Messaging;
 using System.Text.Json.Serialization;
+using DotNetEnv;
+
+// Carrega variáveis do arquivo .env apenas se não estiverem definidas
+var envPath = Path.Combine(Directory.GetCurrentDirectory(), "../../.env");
+if (File.Exists(envPath))
+{
+    LoadOptions.NoClobber().Load(envPath);
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,21 +22,22 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
-                       builder.Configuration["API__DATABASE__CONNECTION"];
+                       builder.Configuration["API__DATABASE__CONNECTION"] ??
+                       throw new InvalidOperationException("Database connection string is required");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 builder.Services.AddHealthChecks().AddNpgSql(connectionString, name: "postgres");
 
-// Configurar mensageria baseado no ambiente
 if (builder.Environment.IsDevelopment())
 {
-    builder.Services.AddSingleton<IMessagePublisher, AzuriteServiceBusProvider>();
+    var azuriteUrl = builder.Configuration["AZURITE_URL"];
+    builder.Services.AddSingleton<IMessagePublisher>(sp => new AzuriteServiceBusProvider(azuriteUrl));
 }
 else
 {
-    var serviceBusConnectionString = builder.Configuration["SERVICEBUS_CONNECTIONSTRING"];
+    var serviceBusConnectionString = builder.Configuration["SERVICEBUS_CONNECTIONSTRING"] ?? throw new InvalidOperationException("SERVICEBUS_CONNECTIONSTRING is required in production");
     builder.Services.AddSingleton<IMessagePublisher>(sp => new AzureServiceBusProvider(serviceBusConnectionString));
 }
 
@@ -40,9 +49,10 @@ builder.Services.AddCors(options =>
     {
         options.AddPolicy("AllowFrontend", policy =>
         {
-            policy.WithOrigins("http://localhost:5000")
-                  .AllowAnyHeader()
-                  .AllowAnyMethod();
+            policy
+                .WithOrigins(builder.Configuration["FRONTEND_URL"] ?? throw new InvalidOperationException("FRONTEND_URL não está definido"))
+                .AllowAnyHeader()
+                .AllowAnyMethod();
         });
     }
     else

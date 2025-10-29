@@ -1,31 +1,40 @@
 namespace Shared.Messaging;
 
 using System.Text.Json;
+using Azure.Storage.Queues;
 
 public class AzuriteServiceBusProvider : IMessagePublisher, IMessageProcessor
 {
-    private readonly string _queueFilePath;
+    private readonly QueueServiceClient _queueServiceClient;
     private readonly CancellationTokenSource _cancellationTokenSource = new();
     private Task? _processingTask;
     private Func<string, Task>? _messageHandler;
+    private QueueClient? _queueClient;
 
-    public AzuriteServiceBusProvider()
+    public AzuriteServiceBusProvider(string? azuriteUrl = null)
     {
-        var tempPath = Path.GetTempPath();
-        _queueFilePath = Path.Combine(tempPath, "azurite-queue.json");
+        var connectionString = azuriteUrl != null 
+            ? $"DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;QueueEndpoint={azuriteUrl}/devstoreaccount1;"
+            : "UseDevelopmentStorage=true";
+        _queueServiceClient = new QueueServiceClient(connectionString);
     }
 
     public async Task PublishAsync<T>(T message, string queueName) where T : class
     {
+        var queueClient = _queueServiceClient.GetQueueClient(queueName);
+        await queueClient.CreateIfNotExistsAsync();
+        
         var json = JsonSerializer.Serialize(message);
-        await AddMessageToFileAsync(json);
+        await queueClient.SendMessageAsync(json);
     }
 
-    public Task StartProcessingAsync(string queueName, Func<string, Task> messageHandler, CancellationToken cancellationToken = default)
+    public async Task StartProcessingAsync(string queueName, Func<string, Task> messageHandler, CancellationToken cancellationToken = default)
     {
         _messageHandler = messageHandler;
+        _queueClient = _queueServiceClient.GetQueueClient(queueName);
+        await _queueClient.CreateIfNotExistsAsync();
+        
         _processingTask = ProcessMessagesAsync(_cancellationTokenSource.Token);
-        return Task.CompletedTask;
     }
 
     public async Task StopProcessingAsync(CancellationToken cancellationToken = default)
@@ -37,38 +46,17 @@ public class AzuriteServiceBusProvider : IMessagePublisher, IMessageProcessor
         }
     }
 
-    private async Task AddMessageToFileAsync(string message)
-    {
-        var messages = await ReadMessagesFromFileAsync();
-        messages.Add(message);
-        await File.WriteAllTextAsync(_queueFilePath, JsonSerializer.Serialize(messages));
-    }
-
-    private async Task<List<string>> ReadMessagesFromFileAsync()
-    {
-        if (!File.Exists(_queueFilePath))
-        {
-            return new List<string>();
-        }
-
-        var content = await File.ReadAllTextAsync(_queueFilePath);
-        return string.IsNullOrEmpty(content) ? new List<string>() : JsonSerializer.Deserialize<List<string>>(content) ?? new List<string>();
-    }
-
     private async Task ProcessMessagesAsync(CancellationToken cancellationToken)
     {
-        while (!cancellationToken.IsCancellationRequested)
+        while (!cancellationToken.IsCancellationRequested && _queueClient != null)
         {
             try
             {
-                var messages = await ReadMessagesFromFileAsync();
-                if (messages.Count > 0 && _messageHandler != null)
+                var response = await _queueClient.ReceiveMessageAsync(cancellationToken: cancellationToken);
+                if (response.Value != null && _messageHandler != null)
                 {
-                    var message = messages[0];
-                    messages.RemoveAt(0);
-                    await File.WriteAllTextAsync(_queueFilePath, JsonSerializer.Serialize(messages));
-
-                    await _messageHandler(message);
+                    await _messageHandler(response.Value.MessageText);
+                    await _queueClient.DeleteMessageAsync(response.Value.MessageId, response.Value.PopReceipt, cancellationToken);
                 }
                 else
                 {
